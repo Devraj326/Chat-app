@@ -8,18 +8,20 @@ import { Toaster } from 'react-hot-toast'
 import { useAuthContext } from './context/AuthContext'
 import BackgroundSelector from './components/backgroundselector/BackgroundSelector';
 import Profile from './pages/profilepage/Profile'
+import Settings from './pages/settings/Settings'
 
 function App() {
   const {authUser} = useAuthContext();
   return (
     <>
-      <div className='p-4 h-screen flex items-center justify-center'>
+      <div className='p-2 sm:p-4 h-screen flex items-center justify-center w-full'>
       
         <Routes>
           <Route path='/' element={authUser ? <Home /> : <Navigate to={"/login"}/>} />
           <Route path='/login' element={authUser ? <Navigate to="/"/> :<Login />} />
           <Route path='/signup' element={authUser ? <Navigate to="/"/> : <SignUp />} />
           <Route path='/profile' element={authUser ? <Profile/> : <Navigate to={"/login"}/>}/>
+          <Route path='/settings' element={authUser ? <Settings/> : <Navigate to={"/login"}/>}/>
         </Routes>
         <Toaster/>
       </div>

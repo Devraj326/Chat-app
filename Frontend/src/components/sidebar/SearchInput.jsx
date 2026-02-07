@@ -28,12 +28,12 @@ const SearchInput = () => {
 
   return (
     <form className='flex item-center gap-2' onSubmit={handleSubmit}>
-        <input type="text" placeholder='Search....' className='input input-bordered rounded-full'
+        <input type="text" placeholder='Search....' className='input input-bordered rounded-full text-sm sm:text-base flex-1'
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <button type='submit' className='btn btn-circle bg-sky-500 text-white'>
-            <IoSearchSharp className='w-6 h-6 outline-none'/>
+        <button type='submit' className='btn btn-circle bg-sky-500 text-white btn-sm sm:btn-md'>
+            <IoSearchSharp className='w-4 h-4 sm:w-6 sm:h-6 outline-none'/>
         </button>
     </form>
   )

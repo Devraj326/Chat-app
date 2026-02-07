@@ -1,17 +1,21 @@
 import React from 'react'
 import { useState } from "react";
 import { useAuthContext } from "../context/AuthContext";
+import useConversation from "../zustand/useConversation";
 import toast from "react-hot-toast";
 
 const useLogout = () => {
 	const [loading, setLoading] = useState(false);
 	const { setAuthUser } = useAuthContext();
+	const { clearAllUnread } = useConversation();
 
 	const logout = async () => {
 		setLoading(true);
 		try {
-			const res = await fetch("/api/auth/logout", {
+			const API_URL = import.meta.env.VITE_API_URL || '';
+			const res = await fetch(`${API_URL}/api/auth/logout`, {
 				method: "POST",
+				credentials: "include",
 				headers: { "Content-Type": "application/json" },
 			});
 			const data = await res.json();
@@ -20,6 +24,7 @@ const useLogout = () => {
 			}
 
 			localStorage.removeItem("chat-user");
+			clearAllUnread(); // Clear unread messages on logout
 			setAuthUser(null);
 		} catch (error) {
 			toast.error(error.message);

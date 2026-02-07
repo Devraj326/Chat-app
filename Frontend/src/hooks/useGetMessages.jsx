@@ -1,20 +1,26 @@
 import React from 'react'
 import {useState, useEffect} from 'react'
-// import { sendMessage } from '../../../Backend/controllers/message.controller'
+import toast from 'react-hot-toast'
 import useConversation from '../zustand/useConversation'
 
 const useGetMessages = () => {
   const [loading, setLoading] = useState(false)
-  const {messages, setMessages, selectedConversation} = useConversation()
+  const {messages, setMessages, selectedConversation, clearUnread} = useConversation()
 
   useEffect(()=>{
     const getMessages = async () => {
       setLoading(true)
       try {
-        const res = await fetch(`/api/messages/${selectedConversation._id}`)
+        const API_URL = import.meta.env.VITE_API_URL || '';
+        const res = await fetch(`${API_URL}/api/messages/${selectedConversation._id}`,{
+          credentials: "include",
+        })
         const data = await res.json()
         if (data.error) throw new Error(data.error)
         setMessages(data)
+        
+        // Clear unread count when opening conversation
+        clearUnread(selectedConversation._id)
       } catch (error) {
         toast.error(error.message)
       } finally {
@@ -23,7 +29,7 @@ const useGetMessages = () => {
     }
     if(selectedConversation?._id) getMessages();
 
-  },[selectedConversation?._id,setMessages])
+  },[selectedConversation?._id, setMessages, clearUnread])
 
   return {messages, loading}
 }

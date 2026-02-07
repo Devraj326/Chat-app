@@ -15,7 +15,8 @@ export const SocketContextProvider = ({ children }) => {
 
 	useEffect(() => {
 		if (authUser) {
-			const socket = io("http://localhost:5000", {
+			const socketURL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+			const socket = io(socketURL, {
 				query: {
 					userId: authUser._id, 
 				},
