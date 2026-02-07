@@ -37,8 +37,13 @@ export const sendMessage = async (req, res) => {
 		// SOCKET IO FUNCTIONALITY WILL GO HERE
 		const receiverSocketId = getReceiverSocketId(receiverId);
 		if (receiverSocketId) {
+			// Populate sender info for notification
+			const messageWithSender = await Message.findById(newMessage._id).populate('senderId', 'fullName username');
 			// io.to(<socket_id>).emit() used to send events to specific client
-			io.to(receiverSocketId).emit("newMessage", newMessage);
+			io.to(receiverSocketId).emit("newMessage", {
+				...newMessage.toObject(),
+				senderName: messageWithSender.senderId.fullName
+			});
 		}
 
 		res.status(201).json(newMessage);
@@ -64,6 +69,53 @@ export const getMessages = async (req, res) => {
 		res.status(200).json(messages);
 	} catch (error) {
 		console.log("Error in getMessages controller: ", error.message);
+		res.status(500).json({ error: "Internal server error" });
+	}
+};
+
+export const addReaction = async (req, res) => {
+	try {
+		const { messageId } = req.params;
+		const { emoji } = req.body;
+		const userId = req.user._id;
+
+		const message = await Message.findById(messageId);
+		if (!message) {
+			return res.status(404).json({ error: "Message not found" });
+		}
+
+		// Check if user already reacted with this emoji
+		const existingReaction = message.reactions.find(
+			r => r.userId.toString() === userId.toString() && r.emoji === emoji
+		);
+
+		if (existingReaction) {
+			// Remove reaction if it exists
+			message.reactions = message.reactions.filter(
+				r => !(r.userId.toString() === userId.toString() && r.emoji === emoji)
+			);
+		} else {
+			// Add new reaction
+			message.reactions.push({ userId, emoji });
+		}
+
+		await message.save();
+
+		// Emit socket event for real-time update
+		const receiverId = message.senderId.toString() === userId.toString() 
+			? message.receiverId 
+			: message.senderId;
+		const receiverSocketId = getReceiverSocketId(receiverId);
+		if (receiverSocketId) {
+			io.to(receiverSocketId).emit("messageReaction", {
+				messageId,
+				reactions: message.reactions
+			});
+		}
+
+		res.status(200).json(message);
+	} catch (error) {
+		console.log("Error in addReaction controller: ", error.message);
 		res.status(500).json({ error: "Internal server error" });
 	}
 };

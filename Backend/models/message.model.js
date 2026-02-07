@@ -14,6 +14,33 @@ const messageSchema = new mongoose.Schema({
     message:{
         type: String,
         required: true
+    },
+    messageType: {
+        type: String,
+        enum: ['text', 'image', 'gif', 'file'],
+        default: 'text'
+    },
+    attachment: {
+        url: { type: String, default: '' },
+        filename: { type: String, default: '' },
+        size: { type: Number, default: 0 }
+    },
+    reactions: [{
+        userId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User'
+        },
+        emoji: {
+            type: String,
+            required: true
+        }
+    }],
+    isEdited: {
+        type: Boolean,
+        default: false
+    },
+    editedAt: {
+        type: Date
     }
 },{timestamps:true});
 

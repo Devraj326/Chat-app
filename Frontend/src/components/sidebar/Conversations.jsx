@@ -9,7 +9,7 @@ const Conversations = () => {
   console.log("CONVERSATIONS:", conversations);
 
   return (
-    <div className='py-2 flex flex-col overflow-auto'>
+    <div className='py-2 flex flex-col overflow-auto min-h-0 flex-1'>
       
       {conversations.map((conversation,idx) =>(
         <Conversation key={conversation._id} 
